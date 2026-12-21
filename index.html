@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1020">
+<title>Money Master AI</title>
+<style>
+:root{--bg:#080d19;--panel:#111a2b;--panel2:#172238;--line:#263650;--text:#f4f7ff;--muted:#9aa9c2;--purple:#8b78ff;--green:#35d39a;--red:#ff7185}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#17213b 0,#080d19 55%);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{max-width:1050px;margin:auto;padding:22px 16px 12px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{display:flex;gap:11px;align-items:center}.logo{width:43px;height:43px;border-radius:14px;background:linear-gradient(135deg,#8b78ff,#4e43b8);display:grid;place-items:center;font-size:23px;box-shadow:0 8px 30px #7562ff40}
+h1{font-size:20px;margin:0;letter-spacing:.2px}.sub{font-size:12px;color:var(--muted);margin-top:3px}
+main{max-width:1050px;margin:auto;padding:10px 16px 36px}.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button,select,input{font:inherit}button{border:0;border-radius:11px;padding:11px 14px;background:var(--purple);color:white;font-weight:700;cursor:pointer}button.secondary{background:#26344d;color:#e8edfa}button.danger{background:#492536;color:#ffdce2}button:disabled{opacity:.5}
+select,input{width:100%;background:#0d1525;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px;outline:none}input:focus,select:focus{border-color:var(--purple)}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:13px}.card{background:linear-gradient(145deg,#151f33,#101827);border:1px solid var(--line);border-radius:17px;padding:16px;min-width:0;box-shadow:0 12px 30px #0002}
+.span12{grid-column:span 12}.span8{grid-column:span 8}.span7{grid-column:span 7}.span6{grid-column:span 6}.span5{grid-column:span 5}.span4{grid-column:span 4}
+.kpi{font-size:12px;color:var(--muted)}.amount{font-size:25px;font-weight:800;margin-top:7px;overflow-wrap:anywhere}.positive{color:var(--green)}.negative{color:var(--red)}
+.section-title{font-size:15px;font-weight:800;margin:0 0 13px}.row{display:flex;justify-content:space-between;gap:10px;align-items:center}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted);line-height:1.5}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.field{display:grid;gap:6px}.field label{font-size:12px;color:var(--muted)}.full{grid-column:1/-1}
+.tabs{display:flex;gap:7px;overflow:auto;margin:8px 0 15px}.tab{white-space:nowrap;background:#172238;color:#bac6dc}.tab.active{background:var(--purple);color:white}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:11px 7px;border-bottom:1px solid #26344a}th{color:var(--muted);font-weight:600}td:last-child,th:last-child{text-align:right}.empty{text-align:center;color:var(--muted);padding:24px}
+.pill{font-size:11px;padding:4px 8px;border-radius:20px;background:#24334d;color:#cbd7ee}.bar{height:8px;background:#29364c;border-radius:10px;overflow:hidden;margin-top:8px}.bar>i{display:block;height:100%;background:linear-gradient(90deg,#7b6cff,#35d39a);border-radius:10px}
+.hidden{display:none!important}.notice{background:#1b2a40;border:1px solid #314866;padding:12px;border-radius:12px;color:#c5d4ed;font-size:12px;line-height:1.5}
+footer{max-width:1050px;margin:auto;padding:0 16px 24px;color:#7787a1;font-size:11px}
+@media(max-width:700px){.span8,.span7,.span6,.span5,.span4{grid-column:span 12}.amount{font-size:22px}header{align-items:flex-start;flex-direction:column}.toolbar{width:100%}.toolbar button{flex:1}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="logo">✦</div><div><h1>Money Master AI</h1><div class="sub">Your money, clearly managed</div></div></div>
+ <div class="toolbar"><button class="secondary" id="exportBtn">Export CSV</button><button class="secondary" id="backupBtn">Backup JSON</button><button class="secondary" id="importBtn">Restore</button><input id="restoreFile" type="file" accept="application/json" class="hidden"></div>
+</header>
+<main>
+ <div class="notice">🔒 Your entries are saved locally in this browser on this device. This starter app does not connect to banks, UPI, or payment accounts. Keep a backup if you clear browser data.</div>
+ <div class="tabs">
+  <button class="tab active" data-tab="dashboard">Dashboard</button><button class="tab" data-tab="transactions">Transactions</button><button class="tab" data-tab="budget">Budgets & Goals</button><button class="tab" data-tab="settings">Settings</button>
+ </div>
+ <section id="dashboard" class="tabpage">
+  <div class="grid">
+   <div class="card span4"><div class="kpi">Income this month · <span id="baseLabel">INR</span></div><div class="amount positive" id="incomeTotal">₹0</div></div>
+   <div class="card span4"><div class="kpi">Expenses this month · <span id="baseLabel2">INR</span></div><div class="amount negative" id="expenseTotal">₹0</div></div>
+   <div class="card span4"><div class="kpi">Net this month · <span id="baseLabel3">INR</span></div><div class="amount" id="netTotal">₹0</div></div>
+   <div class="card span7"><div class="row"><h2 class="section-title">Recent transactions</h2><span class="pill" id="txCount">0 entries</span></div><div id="recent"></div></div>
+   <div class="card span5"><h2 class="section-title">Currency balances</h2><div id="balances"></div><p class="small">Balances are shown separately by currency. No automatic exchange conversion is applied.</p></div>
+   <div class="card span12"><h2 class="section-title">Quick add transaction</h2>
+    <form id="txForm" class="formgrid">
+     <div class="field"><label>Type</label><select id="type"><option value="expense">Expense</option><option value="income">Income</option></select></div>
+     <div class="field"><label>Amount</label><input id="amount" type="number" min="0.01" step="0.01" placeholder="e.g. 250" required></div>
+     <div class="field"><label>Currency</label><select id="currency"></select></div>
+     <div class="field"><label>Category</label><select id="category"><option>Food</option><option>Transport</option><option>Shopping</option><option>Bills</option><option>Health</option><option>Education</option><option>Salary</option><option>Freelance</option><option>Other</option></select></div>
+     <div class="field"><label>Date</label><input id="date" type="date" required></div>
+     <div class="field"><label>Note (optional)</label><input id="note" maxlength="80" placeholder="What was it for?"></div>
+     <div class="full"><button type="submit">＋ Save transaction</button></div>
+    </form>
+   </div>
+  </div>
+ </section>
+ <section id="transactions" class="tabpage hidden">
+  <div class="card"><div class="row"><h2 class="section-title">All transactions</h2><select id="filter" style="max-width:160px"><option value="all">All types</option><option value="income">Income</option><option value="expense">Expenses</option></select></div><div id="allTx"></div></div>
+ </section>
+ <section id="budget" class="tabpage hidden">
+  <div class="grid">
+   <div class="card span6"><h2 class="section-title">Monthly expense budget</h2><form id="budgetForm" class="formgrid"><div class="field"><label>Budget amount</label><input id="budgetAmount" type="number" min="0" step=".01" placeholder="e.g. 15000" required></div><div class="field"><label>Currency</label><select id="budgetCurrency"></select></div><div class="full"><button type="submit">Save budget</button></div></form><div id="budgetView" style="margin-top:16px"></div></div>
+   <div class="card span6"><h2 class="section-title">Savings goal</h2><form id="goalForm" class="formgrid"><div class="field"><label>Goal name</label><input id="goalName" maxlength="40" placeholder="e.g. New laptop" required></div><div class="field"><label>Target amount</label><input id="goalTarget" type="number" min=".01" step=".01" required></div><div class="field"><label>Saved so far</label><input id="goalSaved" type="number" min="0" step=".01" value="0" required></div><div class="field"><label>Currency</label><select id="goalCurrency"></select></div><div class="full"><button type="submit">Save goal</button></div></form><div id="goalView" style="margin-top:16px"></div></div>
+ </div>
+ </section>
+ <section id="settings" class="tabpage hidden">
+  <div class="card"><h2 class="section-title">Preferences</h2><div class="formgrid"><div class="field"><label>Default currency</label><select id="defaultCurrency"></select></div><div class="field"><label>Display language</label><select id="language"><option value="en">English</option><option value="hi">Hindi (labels partly translated)</option></select></div><div class="full"><button id="saveSettings">Save preferences</button></div></div><p class="small">Supported currencies: INR, USD, EUR, GBP, CAD, AUD, AED, SGD, JPY. You can record transactions in different currencies. Amounts are never silently converted.</p></div>
+  <div class="card" style="margin-top:13px"><h2 class="section-title">Privacy & data</h2><p class="small">Data stays in this browser's local storage. Do not use this demo to store bank passwords, card numbers, UPI PINs, or other secrets. Uninstalling the browser or clearing site data may erase records.</p><button class="danger" id="clearBtn">Delete all local app data</button></div>
+ </section>
+</main>
+<footer>Money Master AI · Starter version 1.0 · Personal budgeting tool, not financial advice.</footer>
+<script>
+const CURRENCIES={INR:{name:'Indian Rupee',symbol:'₹'},USD:{name:'US Dollar',symbol:'$'},EUR:{name:'Euro',symbol:'€'},GBP:{name:'British Pound',symbol:'£'},CAD:{name:'Canadian Dollar',symbol:'CA$'},AUD:{name:'Australian Dollar',symbol:'A$'},AED:{name:'UAE Dirham',symbol:'د.إ'},SGD:{name:'Singapore Dollar',symbol:'S$'},JPY:{name:'Japanese Yen',symbol:'¥'}};
+const KEY='moneyMasterAI_v1';
+let state={transactions:[],budget:null,goal:null,settings:{currency:'INR',language:'en'}};
+try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved&&typeof saved==='object')state={...state,...saved,settings:{...state.settings,...(saved.settings||{})}}}catch(e){}
+const $=id=>document.getElementById(id);
+const today=new Date().toISOString().slice(0,10);
+$('date').value=today;
+function save(){localStorage.setItem(KEY,JSON.stringify(state))}
+function money(n,c){let s=CURRENCIES[c]?.symbol||c+' ';try{return s+new Intl.NumberFormat(undefined,{maximumFractionDigits:2}).format(Number(n)||0)}catch(e){return s+(Number(n)||0).toFixed(2)}}
+function options(sel){sel.innerHTML=Object.entries(CURRENCIES).map(([code,v])=>`<option value="${code}">${code} · ${v.name}</option>`).join('')}
+['currency','budgetCurrency','goalCurrency','defaultCurrency'].forEach(id=>options($(id)));
+function month(d){return (d||'').slice(0,7)===today.slice(0,7)}
+function sum(type,c,onlyMonth=false){return state.transactions.filter(t=>t.type===type&&t.currency===c&&(!onlyMonth||month(t.date))).reduce((a,t)=>a+Number(t.amount),0)}
+function escapeHTML(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function txHtml(t,withDelete=false){return `<tr><td>${escapeHTML(t.date)}</td><td>${escapeHTML(t.category)}${t.note?' · '+escapeHTML(t.note):''}</td><td><span class="pill">${t.currency}</span></td><td class="${t.type==='income'?'positive':'negative'}">${t.type==='income'?'+':'−'}${money(t.amount,t.currency)} ${withDelete?`<button class="danger" data-del="${t.id}" style="padding:5px 8px;margin-left:5px">×</button>`:''}</td></tr>`}
+function table(items,del=false){if(!items.length)return '<div class="empty">No transactions yet. Add your first entry above.</div>';return `<div style="overflow:auto"><table><thead><tr><th>Date</th><th>Category / note</th><th>Currency</th><th>Amount</th></tr></thead><tbody>${items.map(t=>txHtml(t,del)).join('')}</tbody></table></div>`}
+function render(){
+ const base=state.settings.currency||'INR';$('baseLabel').textContent=base;$('baseLabel2').textContent=base;$('baseLabel3').textContent=base;
+ const inc=sum('income',base,true),exp=sum('expense',base,true),net=inc-exp;
+ $('incomeTotal').textContent=money(inc,base);$('expenseTotal').textContent=money(exp,base);$('netTotal').textContent=money(net,base);$('netTotal').className='amount '+(net>=0?'positive':'negative');
+ const sorted=[...state.transactions].sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created);
+ $('recent').innerHTML=table(sorted.slice(0,5));$('allTx').innerHTML=table(sorted.filter(t=>$('filter').value==='all'||t.type===$('filter').value),true);
+ $('txCount').textContent=state.transactions.length+' entries';
+ const used=[...new Set(state.transactions.map(t=>t.currency))];if(!used.includes(base))used.unshift(base);
+ $('balances').innerHTML=used.map(c=>{let n=sum('income',c)-sum('expense',c);return `<div class="row" style="padding:8px 0;border-bottom:1px solid #26344a"><span>${c} <span class="muted">${CURRENCIES[c].name}</span></span><b class="${n>=0?'positive':'negative'}">${money(n,c)}</b></div>`}).join('')||'<div class="empty">No balances yet.</div>';
+ renderBudget();renderGoal();
+}
+function renderBudget(){
+ const b=state.budget;if(!b){$('budgetView').innerHTML='<p class="small">No budget set yet.</p>';return}
+ const spent=sum('expense',b.currency,true),pct=b.amount?Math.min(100,spent/b.amount*100):0;
+ $('budgetView').innerHTML=`<div class="row"><span>Spent this month</span><b>${money(spent,b.currency)} / ${money(b.amount,b.currency)}</b></div><div class="bar"><i style="width:${pct}%"></i></div><p class="small">${pct.toFixed(0)}% used · ${money(Math.max(0,b.amount-spent),b.currency)} remaining</p>`;
+}
+function renderGoal(){
+ const g=state.goal;if(!g){$('goalView').innerHTML='<p class="small">No savings goal yet.</p>';return}
+ const pct=Math.min(100,g.target?g.saved/g.target*100:0);
+ $('goalView').innerHTML=`<div class="row"><b>${escapeHTML(g.name)}</b><span class="pill">${pct.toFixed(0)}%</span></div><div class="bar"><i style="width:${pct}%"></i></div><p class="small">${money(g.saved,g.currency)} saved of ${money(g.target,g.currency)}</p>`;
+}
+$('txForm').addEventListener('submit',e=>{e.preventDefault();let amount=Number($('amount').value);if(!(amount>0))return;state.transactions.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),created:Date.now(),type:$('type').value,amount,currency:$('currency').value,category:$('category').value,date:$('date').value,note:$('note').value.trim()});save();$('amount').value='';$('note').value='';render();});
+$('budgetForm').addEventListener('submit',e=>{e.preventDefault();state.budget={amount:Number($('budgetAmount').value),currency:$('budgetCurrency').value};save();renderBudget()});
+$('goalForm').addEventListener('submit',e=>{e.preventDefault();state.goal={name:$('goalName').value.trim(),target:Number($('goalTarget').value),saved:Number($('goalSaved').value),currency:$('goalCurrency').value};save();renderGoal()});
+$('filter').addEventListener('change',render);
+document.addEventListener('click',e=>{let id=e.target.dataset.del;if(id){state.transactions=state.transactions.filter(t=>t.id!==id);save();render()}});
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tabpage').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab))}));
+$('saveSettings').addEventListener('click',()=>{state.settings.currency=$('defaultCurrency').value;state.settings.language=$('language').value;save();render();alert('Preferences saved.')});
+$('clearBtn').addEventListener('click',()=>{if(confirm('Delete all Money Master AI data from this browser? This cannot be undone unless you have a backup.')){localStorage.removeItem(KEY);state={transactions:[],budget:null,goal:null,settings:{currency:'INR',language:'en'}};render();alert('Local data cleared.')}});
+$('exportBtn').addEventListener('click',()=>{let rows=[['date','type','amount','currency','category','note'],...state.transactions.map(t=>[t.date,t.type,t.amount,t.currency,t.category,t.note])];let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');download('money-master-transactions.csv',csv,'text/csv')});
+$('backupBtn').addEventListener('click',()=>download('money-master-backup.json',JSON.stringify(state,null,2),'application/json'));
+function download(name,data,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+$('importBtn').addEventListener('click',()=>$('restoreFile').click());
+$('restoreFile').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!x||!Array.isArray(x.transactions)||!x.settings)throw Error();state={...state,...x};save();render();alert('Backup restored.')}catch(err){alert('This backup file is not valid.')}e.target.value=''});
+$('defaultCurrency').value=state.settings.currency;$('currency').value=state.settings.currency;$('budgetCurrency').value=state.settings.currency;$('goalCurrency').value=state.settings.currency;$('language').value=state.settings.language;
+render();
+</script>
+</body></html>
